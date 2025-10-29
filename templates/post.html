@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ post.title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>{{ post.title }}</h1>
+
+    <div class="post-meta">
+        <small>
+            {% if post.category %}
+                Категория: <strong>{{ post.category.name }}</strong>
+            {% else %}
+                <em>Без категории</em>
+            {% endif %}
+            | Опубликовано: {{ post.created_at.strftime('%d.%m.%Y %H:%M') }}
+        </small>
+    </div>
+
+    <div class="post-content">
+        {{ post.content|safe }}
+    </div>
+
+    <hr>
+
+    <h2>Комментарии ({{ post.comments|length }})</h2>
+
+    {% if post.comments %}
+        <div class="comments-list">
+            {% for comment in post.comments %}
+                <div class="comment-card">
+                    <p>{{ comment.text }}</p>
+                    <small>— Комментарий №{{ loop.index }}</small>
+                </div>
+                <hr>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p><em>Пока нет комментариев. Будьте первым!</em></p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('show_comments', post_id=post.id) }}">Перейти к комментариям</a> |
+    <a href="{{ url_for('all_posts') }}">Все посты</a> |
+    <a href="{{ url_for('all_categories') }}">Категории</a>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Категории</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Категории статей</h1>
+    <ul class="category-list">
+        {% for category in categories %}
+        <li>
+            <a href="{{ url_for('category_posts', category_id=category.id) }}">
+                {{ category.name }} ({{ category.post_count }} постов)
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

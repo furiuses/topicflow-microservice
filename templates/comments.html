@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Комментарии к "{{ post.title }}"</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Комментарии к статье: "{{ post.title }}"</h1>
+
+    {% if post.comments %}
+        <div class="comments-list">
+            {% for comment in post.comments %}
+                <div class="comment-card">
+                    <p>{{ comment.text }}</p>
+                    <small>— Комментарий №{{ loop.index }}</small>
+                </div>
+                <hr>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p><em>Пока нет комментариев. Будьте первым!</em></p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('show_post', post_id=post.id) }}">← Вернуться к посту</a>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Категория: {{ category.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Категория: {{ category.name }}</h1>
+    <div class="posts-container">
+        {% for post in posts %}
+        <div class="post-card">
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.content|truncate(200) }}</p>
+            <a href="{{ url_for('show_comments', post_id=post.id) }}">
+                Комментарии ({{ post.comments|length }})
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

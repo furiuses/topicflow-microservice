@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Все посты</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Все посты</h1>
+
+    {% if posts %}
+        <div class="posts-container">
+            {% for post in posts %}
+                <div class="post-card">
+                    <h2><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                    <p>{{ post.content|truncate(200) }}</p>
+                    <small>
+                        {% if post.category %}
+                            Категория: <strong>{{ post.category.name }}</strong>
+                        {% else %}
+                            <em>Без категории</em>
+                        {% endif %}
+                        | Дата: {{ post.created_at.strftime('%d.%m.%Y') }}
+                    </small>
+                    <br>
+                    <a href="{{ url_for('show_comments', post_id=post.id) }}">
+                        Комментарии ({{ post.comments|length }})
+                    </a>
+                </div>
+                <hr>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p><em>Пока нет постов. Создайте первый через <a href="/api/posts">API</a>!</em></p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('all_categories') }}">Категории</a> |
+    <a href="/">Главная</a>
+</body>
+</html>
