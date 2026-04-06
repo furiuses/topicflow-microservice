@@ -5,6 +5,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <nav class="top-nav" id="top-nav"></nav>
+
     <h1>Комментарии к статье: "{{ post.title }}"</h1>
 
     {% if post.comments %}
@@ -21,7 +23,14 @@
         <p><em>Пока нет комментариев. Будьте первым!</em></p>
     {% endif %}
 
-    <br>
-    <a href="{{ url_for('show_post', post_id=post.id) }}">← Вернуться к посту</a>
+    <div class="navigation-links">
+        <a href="{{ url_for('show_post', post_id=post.id) }}" class="back-link">← Вернуться к посту</a>
+        {% if post.category %}
+            <a href="{{ url_for('category_posts', category_id=post.category.id) }}" class="back-link">← К постам категории</a>
+        {% endif %}
+        <a href="{{ url_for('all_categories') }}" class="back-link">← К категориям</a>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/content-management.js') }}"></script>
 </body>
 </html>

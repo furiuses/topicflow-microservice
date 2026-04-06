@@ -1,0 +1,10 @@
+Flask>=3.0.0
+Flask-JWT-Extended>=4.6.0
+Flask-SQLAlchemy>=3.1.1
+Werkzeug>=3.0.0
+PyYAML>=6.0.0
+prometheus-client>=0.22.1
+opentelemetry-api>=1.33.0
+opentelemetry-sdk>=1.33.0
+opentelemetry-instrumentation-flask>=0.54b0
+opentelemetry-exporter-otlp-proto-http>=1.33.0

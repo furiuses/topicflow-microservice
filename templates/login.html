@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Вход • Блог</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <nav class="top-nav" id="top-nav"></nav>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Добро пожаловать</h1>
+                <p>Войдите, чтобы продолжить</p>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Имя пользователя</label>
+                    <input type="text" id="username" name="username" required 
+                           placeholder="Введите имя пользователя" autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" name="password" required 
+                           placeholder="Введите пароль" autocomplete="current-password">
+                </div>
+
+                <div class="form-footer">
+                    <button type="submit">
+                        <span>Войти</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+
+            <div id="msg" class="error-message"></div>
+            
+            <div class="login-help">
+                <p>Тестовые аккаунты:</p>
+                <code>admin / admin</code> или <code>writer1 / 123</code>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+    document.getElementById('login-form').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const msg = document.getElementById('msg');
+        msg.textContent = '';
+        try{
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if(!res.ok){
+                msg.textContent = data.error || 'Ошибка входа';
+                return;
+            }
+            // Сохраняем данные пользователя и токен
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('username', data.user.username);
+            if (data.user.id) localStorage.setItem('user_id', String(data.user.id));
+            if (data.user.role) localStorage.setItem('role', data.user.role);
+            // redirect to categories
+            window.location.href = '/categories';
+        }catch(err){
+            msg.textContent = 'Сбой при подключении';
+            console.error(err);
+        }
+    });
+    </script>
+</body>
+</html>

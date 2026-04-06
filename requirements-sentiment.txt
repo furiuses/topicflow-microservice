@@ -1,0 +1,7 @@
+Flask>=3.0.0
+transformers>=4.40.0
+prometheus-client>=0.22.1
+opentelemetry-api>=1.33.0
+opentelemetry-sdk>=1.33.0
+opentelemetry-instrumentation-flask>=0.54b0
+opentelemetry-exporter-otlp-proto-http>=1.33.0

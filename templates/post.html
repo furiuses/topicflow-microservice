@@ -5,6 +5,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <nav class="top-nav" id="top-nav"></nav>
+
     <h1>{{ post.title }}</h1>
 
     <div class="post-meta">
@@ -24,14 +26,31 @@
 
     <hr>
 
+    <div id="createCommentForm" class="create-form">
+        <h3>Добавить комментарий</h3>
+        <form id="newCommentForm">
+            <div class="form-group">
+                <textarea id="commentText" name="text" rows="3" required placeholder="Ваш комментарий..."></textarea>
+            </div>
+            <button type="submit" class="primary-button">Отправить</button>
+        </form>
+    </div>
+
     <h2>Комментарии ({{ post.comments|length }})</h2>
 
     {% if post.comments %}
         <div class="comments-list">
             {% for comment in post.comments %}
-                <div class="comment-card">
-                    <p>{{ comment.text }}</p>
-                    <small>— Комментарий №{{ loop.index }}</small>
+                <div class="comment-card" data-comment-id="{{ comment.id }}" data-author-id="{{ comment.author_id }}">
+                    <div class="comment-content">
+                        <p>{{ comment.text }}</p>
+                        <div class="comment-meta">
+                            <small class="author">Автор: {{ comment.author.username }}</small>
+                            <div class="comment-actions">
+                                <!-- Actions will be injected by JS -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr>
             {% endfor %}
@@ -40,9 +59,32 @@
         <p><em>Пока нет комментариев. Будьте первым!</em></p>
     {% endif %}
 
-    <br>
-    <a href="{{ url_for('show_comments', post_id=post.id) }}">Перейти к комментариям</a> |
-    <a href="{{ url_for('all_posts') }}">Все посты</a> |
-    <a href="{{ url_for('all_categories') }}">Категории</a>
+    <div id="editCommentDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Редактировать комментарий</h3>
+            <form id="editCommentForm">
+                <input type="hidden" id="editCommentId">
+                <div class="form-group">
+                    <textarea id="editCommentText" name="text" rows="3" required></textarea>
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="primary-button">Сохранить</button>
+                    <button type="button" class="secondary-button" onclick="document.getElementById('editCommentDialog').style.display='none'">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="post-navigation">
+        <a href="{{ url_for('show_comments', post_id=post.id) }}" class="primary-link">Перейти к комментариям</a>
+        <div class="nav-links">
+            {% if post.category %}
+                <a href="{{ url_for('category_posts', category_id=post.category.id) }}" class="back-link">← К постам категории</a>
+            {% endif %}
+            <a href="{{ url_for('all_categories') }}" class="back-link">← К категориям</a>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/content-management.js') }}"></script>
 </body>
 </html>

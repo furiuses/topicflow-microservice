@@ -5,26 +5,32 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+    <nav class="top-nav" id="top-nav"></nav>
+
     <h1>Все посты</h1>
 
     {% if posts %}
         <div class="posts-container">
             {% for post in posts %}
-                <div class="post-card">
-                    <h2><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                <div class="post-card" data-post-id="{{ post.id }}" data-author-id="{{ post.author_id }}">
+                    <div class="post-header">
+                        <h2><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                        <div class="post-actions">
+                            <!-- Actions injected by JS -->
+                        </div>
+                    </div>
                     <p>{{ post.content|truncate(200) }}</p>
-                    <small>
+                    <div class="post-footer">
                         {% if post.category %}
-                            Категория: <strong>{{ post.category.name }}</strong>
+                            <span>Категория: <strong>{{ post.category.name }}</strong></span>
                         {% else %}
-                            <em>Без категории</em>
+                            <span><em>Без категории</em></span>
                         {% endif %}
-                        | Дата: {{ post.created_at.strftime('%d.%m.%Y') }}
-                    </small>
-                    <br>
-                    <a href="{{ url_for('show_comments', post_id=post.id) }}">
-                        Комментарии ({{ post.comments|length }})
-                    </a>
+                        <span>| Дата: {{ post.created_at.strftime('%d.%m.%Y') }}</span>
+                        <div class="post-links">
+                            <a href="{{ url_for('show_comments', post_id=post.id) }}" class="comments-link">Комментарии ({{ post.comments|length }})</a>
+                        </div>
+                    </div>
                 </div>
                 <hr>
             {% endfor %}
@@ -34,7 +40,8 @@
     {% endif %}
 
     <br>
-    <a href="{{ url_for('all_categories') }}">Категории</a> |
-    <a href="/">Главная</a>
+    <a href="{{ url_for('all_categories') }}">Категории</a>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/content-management.js') }}"></script>
 </body>
 </html>

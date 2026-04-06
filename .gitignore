@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Local databases and runtime state
+instance/blog.db
+var/app-instance/blog.db
+
+# Local env files
+.env
+.env.local
+
+# Generated artifacts
+output/
+
+# IDE/OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

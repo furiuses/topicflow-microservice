@@ -54,8 +54,17 @@ class Post(db.Model):
 class Comment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    sentiment_label = db.Column(db.String(20), nullable=True)
+    sentiment_score = db.Column(db.Float, nullable=True)
+    sentiment_model = db.Column(db.String(120), nullable=True)
+    sentiment_source = db.Column(db.String(60), nullable=True)
+    sentiment_negative = db.Column(db.Float, nullable=True)
+    sentiment_neutral = db.Column(db.Float, nullable=True)
+    sentiment_positive = db.Column(db.Float, nullable=True)
+    sentiment_updated_at = db.Column(db.DateTime, nullable=True)
 
     def __repr__(self):
         return f'<Comment {self.text[:20]}>'

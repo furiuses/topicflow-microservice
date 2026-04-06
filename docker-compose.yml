@@ -1,0 +1,55 @@
+services:
+  topicflow:
+    build: .
+    container_name: topicflow-app
+    depends_on:
+      sentiment:
+        condition: service_started
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_DEBUG: "0"
+      DATABASE_URL: "sqlite:////app/instance/blog.db"
+      JWT_SECRET_KEY: "change-me-in-prod"
+      SENTIMENT_SERVICE_URL: "http://sentiment:5001/analyze"
+      SENTIMENT_SERVICE_INFO_URL: "http://sentiment:5001/info"
+    volumes:
+      - ./instance:/app/instance
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  sentiment:
+    build:
+      context: .
+      dockerfile: Dockerfile.sentiment
+    container_name: topicflow-sentiment
+    environment:
+      SENTIMENT_MODEL: "cointegrated/rubert-tiny-sentiment-balanced"
+      SENTIMENT_DEBUG: "0"
+      SENTIMENT_HOST: "0.0.0.0"
+      SENTIMENT_PORT: "5001"
+    ports:
+      - "5001:5001"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=3)\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  hf_cache:

@@ -5,17 +5,80 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <h1>Категория: {{ category.name }}</h1>
+    <nav class="top-nav" id="top-nav"></nav>
+
+    <div class="category-header">
+        <h1>Категория: {{ category.name }}</h1>
+        <div class="category-actions" id="categoryActions" data-category-id="{{ category.id }}">
+            <!-- Actions will be injected by JS -->
+        </div>
+    </div>
+
+    <div id="createPostForm" class="create-form" style="display: none;">
+        <h3>Создать новый пост</h3>
+        <form id="newPostForm">
+            <div class="form-group">
+                <label for="postTitle">Заголовок</label>
+                <input type="text" id="postTitle" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="postContent">Содержание</label>
+                <textarea id="postContent" name="content" rows="5" required></textarea>
+            </div>
+            <div class="form-footer">
+                <button type="submit" class="primary-button">Создать пост</button>
+                <button type="button" class="secondary-button" onclick="document.getElementById('createPostForm').style.display='none'">Отмена</button>
+            </div>
+        </form>
+    </div>
+
     <div class="posts-container">
         {% for post in posts %}
-        <div class="post-card">
-            <h2>{{ post.title }}</h2>
+        <div class="post-card" data-post-id="{{ post.id }}" data-author-id="{{ post.author_id }}">
+            <div class="post-header">
+                <h2><a href="{{ url_for('show_post', post_id=post.id) }}">{{ post.title }}</a></h2>
+                <div class="post-actions">
+                    <!-- Actions will be injected by JS -->
+                </div>
+            </div>
             <p>{{ post.content|truncate(200) }}</p>
-            <a href="{{ url_for('show_comments', post_id=post.id) }}">
-                Комментарии ({{ post.comments|length }})
-            </a>
+            <div class="post-footer">
+                <div class="post-meta">
+                    <span class="author">Автор: {{ post.author.username }}</span>
+                    <span class="date">{{ post.created_at.strftime('%d.%m.%Y') }}</span>
+                </div>
+                <div class="post-links">
+                    <a href="{{ url_for('show_comments', post_id=post.id) }}" class="comments-link">
+                        Комментарии ({{ post.comments|length }})
+                    </a>
+                    <a href="{{ url_for('all_categories') }}" class="back-link">← К категориям</a>
+                </div>
+            </div>
         </div>
         {% endfor %}
     </div>
+    
+    <div id="editPostDialog" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Редактировать пост</h3>
+            <form id="editPostForm">
+                <input type="hidden" id="editPostId">
+                <div class="form-group">
+                    <label for="editPostTitle">Заголовок</label>
+                    <input type="text" id="editPostTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPostContent">Содержание</label>
+                    <textarea id="editPostContent" name="content" rows="5" required></textarea>
+                </div>
+                <div class="form-footer">
+                    <button type="submit" class="primary-button">Сохранить</button>
+                    <button type="button" class="secondary-button" onclick="document.getElementById('editPostDialog').style.display='none'">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/content-management.js') }}"></script>
 </body>
 </html>

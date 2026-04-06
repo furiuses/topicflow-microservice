@@ -5,15 +5,44 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <h1>Категории статей</h1>
+    <nav class="top-nav" id="top-nav"></nav>
+
+    <div class="categories-header">
+        <h1>Категории статей</h1>
+        <div id="categoryActions">
+            <!-- Actions will be injected by JS -->
+        </div>
+    </div>
+
+    <div id="createCategoryForm" class="create-form" style="display: none;">
+        <h3>Создать категорию</h3>
+        <form id="newCategoryForm">
+            <div class="form-group">
+                <label for="categoryName">Название категории</label>
+                <input type="text" id="categoryName" name="name" required>
+            </div>
+            <div class="form-footer">
+                <button type="submit" class="primary-button">Создать</button>
+                <button type="button" class="secondary-button" onclick="document.getElementById('createCategoryForm').style.display='none'">Отмена</button>
+            </div>
+        </form>
+    </div>
+
     <ul class="category-list">
         {% for category in categories %}
-        <li>
-            <a href="{{ url_for('category_posts', category_id=category.id) }}">
-                {{ category.name }} ({{ category.post_count }} постов)
-            </a>
+        <li data-category-id="{{ category.id }}">
+            <div class="category-item">
+                <a href="{{ url_for('category_posts', category_id=category.id) }}">
+                    {{ category.name }} ({{ category.post_count }} постов)
+                </a>
+                <div class="category-item-actions">
+                    <!-- Actions will be injected by JS -->
+                </div>
+            </div>
         </li>
         {% endfor %}
     </ul>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/content-management.js') }}"></script>
 </body>
 </html>

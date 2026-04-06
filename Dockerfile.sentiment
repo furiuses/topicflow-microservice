@@ -1,0 +1,23 @@
+FROM python:3.12-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+COPY requirements-sentiment.txt .
+RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu torch \
+    && pip install -r requirements-sentiment.txt
+
+COPY sentiment_service.py sentiment_api.py ./
+
+ENV SENTIMENT_MODEL=cointegrated/rubert-tiny-sentiment-balanced \
+    SENTIMENT_DEBUG=0 \
+    SENTIMENT_HOST=0.0.0.0 \
+    SENTIMENT_PORT=5001
+
+EXPOSE 5001
+
+CMD ["python", "sentiment_api.py"]
