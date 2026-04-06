@@ -47,3 +47,16 @@ pytest -q
 ## CI
 CI workflow:
 - `.github/workflows/ci.yml`
+
+Pipeline is split into two dependent plans:
+- `Plan 1: Build Artifact + Tests`:
+  - installs dependencies
+  - runs tests
+  - validates compose manifests
+  - compiles python sources
+  - creates and publishes source artifact (`topicflow-source-bundle`)
+- `Plan 2: Docker Delivery`:
+  - starts only after successful Plan 1
+  - downloads artifact from Plan 1
+  - builds docker images for app and sentiment services
+  - exports images as delivery artifacts (`topicflow-docker-images`)

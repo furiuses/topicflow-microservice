@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test-and-build:
+  plan-1-build-and-test:
+    name: "Plan 1: Build Artifact + Tests"
     runs-on: ubuntu-latest
 
     steps:
@@ -39,8 +40,52 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.lb.active-active.yml config
           docker compose -f docker-compose.yml -f docker-compose.lb.active-passive.yml config
 
-      - name: Build app image
-        run: docker build -f Dockerfile -t topicflow-app:ci .
+      - name: Compile python sources
+        run: python -m compileall -q .
 
-      - name: Build sentiment image
-        run: docker build -f Dockerfile.sentiment -t topicflow-sentiment:ci .
+      - name: Create source artifact
+        run: |
+          git archive --format=tar.gz --output topicflow-source-${{ github.sha }}.tar.gz HEAD
+
+      - name: Upload source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: topicflow-source-bundle
+          path: topicflow-source-${{ github.sha }}.tar.gz
+          if-no-files-found: error
+
+  plan-2-delivery-docker:
+    name: "Plan 2: Docker Delivery"
+    runs-on: ubuntu-latest
+    needs: plan-1-build-and-test
+
+    steps:
+      - name: Download build artifact from plan 1
+        uses: actions/download-artifact@v4
+        with:
+          name: topicflow-source-bundle
+          path: ./bundle
+
+      - name: Extract source artifact
+        run: |
+          mkdir -p source
+          tar -xzf ./bundle/topicflow-source-${{ github.sha }}.tar.gz -C source
+
+      - name: Build docker images
+        run: |
+          docker build -f source/Dockerfile -t topicflow-app:${{ github.sha }} source
+          docker build -f source/Dockerfile.sentiment -t topicflow-sentiment:${{ github.sha }} source
+
+      - name: Export docker images as delivery artifacts
+        run: |
+          docker save topicflow-app:${{ github.sha }} | gzip > topicflow-app-image-${{ github.sha }}.tar.gz
+          docker save topicflow-sentiment:${{ github.sha }} | gzip > topicflow-sentiment-image-${{ github.sha }}.tar.gz
+
+      - name: Upload docker delivery artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: topicflow-docker-images
+          path: |
+            topicflow-app-image-${{ github.sha }}.tar.gz
+            topicflow-sentiment-image-${{ github.sha }}.tar.gz
+          if-no-files-found: error

@@ -27,5 +27,7 @@ TopicFlow is a discussion platform where users create comments under posts and t
 - `.env.production`
 
 ## 6. Build and Delivery
-- CI pipeline validates tests, compose configs, and image build.
-- Runtime packaging with `Dockerfile` and `Dockerfile.sentiment`.
+- Build and delivery are implemented as two dependent CI plans:
+  - Plan 1 (Build/Test): test execution, compose validation, python compile, source artifact publication.
+  - Plan 2 (Delivery): consume artifact from Plan 1, build docker images, publish docker image artifacts.
+- Runtime packaging uses `Dockerfile` and `Dockerfile.sentiment`.
